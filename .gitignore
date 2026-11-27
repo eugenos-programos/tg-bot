@@ -3,6 +3,10 @@ __pycache__/
 *.py[codz]
 *$py.class
 
+#custom
+channels.toml
+.vscode/
+
 # C extensions
 *.so
 
@@ -150,6 +154,10 @@ activemq-data/
 # Environments
 .env
 .envrc
+*.session
+*.session-journal
+*.session-shm
+*.session-wal
 .venv
 env/
 venv/

@@ -1,0 +1,5 @@
+mcp==2.3.0
+pydantic==2.14.4
+python-dotenv==1.2.4
+Telethon==1.46.0
+tomlkit==0.15.2
