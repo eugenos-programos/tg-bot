@@ -9,6 +9,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from telethon import TelegramClient as MTProtoClient
 from telethon import errors, functions, types, utils
+from telethon.sessions import StringSession
 
 from message_filters import MessageFilters, TimeWindow
 from models import Channel, DialogKind, Post, PostImage
@@ -75,7 +76,8 @@ class TelegramClient:
         *,
         api_id: int,
         api_hash: str,
-        session_path: Path,
+        session_path: Path | None = None,
+        session_string: str | None = None,
     ) -> None:
         self._logger = logger
         self._allowed_channels: dict[int, Channel] = {}
@@ -85,9 +87,14 @@ class TelegramClient:
             if existing is not None and existing.kind != channel.kind:
                 raise ValueError(f"Telegram ID {channel.id} is ambiguous. Use the signed ID for the channel.")
             self._allowed_channels[channel.id] = channel.model_copy()
-        session_path = session_path.expanduser()
-        session_path.parent.mkdir(parents=True, exist_ok=True)
-        self._client = MTProtoClient(session_path, api_id, api_hash, receive_updates=False)
+        if (session_path is None) == (session_string is None):
+            raise ValueError("Specify exactly one Telegram session.")
+        if session_path is not None:
+            session = session_path.expanduser()
+            session.parent.mkdir(parents=True, exist_ok=True)
+        else:
+            session = StringSession(session_string)
+        self._client = MTProtoClient(session, api_id, api_hash, receive_updates=False)
 
     async def run(self, *, cache_dialogs: bool = False) -> None:
         """Create the local user session interactively before running the app."""
@@ -108,6 +115,10 @@ class TelegramClient:
             account = await self._client.get_me()
             if account is None or account.bot:
                 raise RuntimeError("A Telegram user session is required. Run add_channels.py --login first.")
+            if isinstance(self._client.session, StringSession):
+                # StringSession restores authentication but starts with an empty entity cache.
+                async for _ in self._client.iter_dialogs():
+                    pass
         except BaseException:
             await self._client.disconnect()
             raise
@@ -155,6 +166,7 @@ class TelegramClient:
         offset_date: datetime | None = None,
         filters: MessageFilters | None = None,
         page_limit: int | None = None,
+        include_images: bool = True,
     ) -> list[Post]:
         configured = self._require_allowed_channel(channel.id)
         if filters is None:
@@ -172,7 +184,7 @@ class TelegramClient:
             as_of=as_of, offset_id=offset_id, offset_date=offset_date,
         ):
             has_image = _has_image(message)
-            image = await self._download_image(message, channel.id) if has_image else None
+            image = await self._download_image(message, channel.id) if has_image and include_images else None
             posts.append(Post(
                 channel_id=channel.id,
                 id=message.id,
