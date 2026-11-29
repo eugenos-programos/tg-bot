@@ -61,3 +61,17 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python digest.py send "$RUNNER_TEMP/digest.txt"
+      - name: Save refreshed Codex auth
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ secrets.CODEX_AUTH_WRITE_TOKEN }}
+          ORIGINAL_CODEX_AUTH_JSON: ${{ secrets.CODEX_AUTH_JSON }}
+        run: |
+          auth_file="$RUNNER_TEMP/codex-digest/auth.json"
+
+          if [[ ! -s "$auth_file" ]] ||
+              cmp -s "$auth_file" <(printf '%s' "$ORIGINAL_CODEX_AUTH_JSON"); then
+            exit 0
+          fi
+
+          gh secret set CODEX_AUTH_JSON --repo "$GITHUB_REPOSITORY" < "$auth_file"
