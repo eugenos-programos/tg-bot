@@ -3,7 +3,7 @@ name: Telegram Digest
 on:
   workflow_dispatch:
   schedule:
-    - cron: '13 21 * * *'
+    - cron: '00 3 * * *'
 
 permissions:
   contents: read
