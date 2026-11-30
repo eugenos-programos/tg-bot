@@ -1,26 +1,24 @@
-import os
 import tomllib
 from base64 import b64encode, urlsafe_b64decode, urlsafe_b64encode
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
-from logging import getLogger
-from pathlib import Path
 from typing import Annotated
 
-from dotenv import load_dotenv
 from mcp.server import MCPServer
 from mcp.server.mcpserver import Context
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import CallToolResult, ImageContent, TextContent, ToolAnnotations
 from pydantic import AwareDatetime, BaseModel, PositiveInt, StrictInt, TypeAdapter
 
-from TelegramClient import TelegramClient
-from message_filters import MessageFilters, TimeWindow
-from models import Channel, ChannelStats, MarkReadResult, Post, PostCounts, PostsPage, Stats
+from telegram_core.client import TelegramClient
+from telegram_core.message_filters import MessageFilters, TimeWindow
+from telegram_core.models import Channel, Post
+from telegram_core.settings import PROJECT_DIR, create_telegram_client
+
+from .models import ChannelStats, MarkReadResult, PostCounts, PostsPage, Stats
 
 
-PROJECT_DIR = Path(__file__).resolve().parent
 POSTS_PAGE_SIZE = 50
 
 
@@ -70,29 +68,6 @@ def _history_offset(channel_id: int, cursor: _PostsCursor | None) -> tuple[int, 
         return 0, cursor.last_published_at
     # Telegram's date offset is exclusive and timestamps have second precision.
     return 0, cursor.last_published_at + timedelta(seconds=1)
-
-
-def create_telegram_client(
-    channels: list[Channel], *, session_string: str | None = None,
-) -> TelegramClient:
-    load_dotenv(PROJECT_DIR / ".env")
-    api_id = os.environ.get("TELEGRAM_API_ID", "").strip()
-    api_hash = os.environ.get("TELEGRAM_API_HASH", "").strip()
-    if not api_id.isascii() or not api_id.isdecimal() or int(api_id) <= 0 or not api_hash:
-        raise ValueError("Set a positive TELEGRAM_API_ID and a TELEGRAM_API_HASH in .env or the environment.")
-
-    session_path = None
-    if session_string is None:
-        default_session = ".telegram/telegram.session"
-        session_path = PROJECT_DIR / Path(os.environ.get("TELEGRAM_SESSION") or default_session).expanduser()
-    return TelegramClient(
-        channels,
-        getLogger(__name__),
-        api_id=int(api_id),
-        api_hash=api_hash,
-        session_path=session_path,
-        session_string=session_string,
-    )
 
 
 @asynccontextmanager

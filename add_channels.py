@@ -9,9 +9,9 @@ from telethon import utils
 from tomlkit.exceptions import TOMLKitError
 from tomlkit.items import AoT, Array
 
-from models import Channel
-from server import PROJECT_DIR, create_telegram_client
-from TelegramClient import dialog_peer
+from telegram_core.client import dialog_peer
+from telegram_core.models import Channel
+from telegram_core.settings import PROJECT_DIR, create_telegram_client
 
 
 def _replace_config(path: Path, content: str) -> None:

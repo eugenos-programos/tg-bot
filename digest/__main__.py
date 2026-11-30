@@ -11,8 +11,8 @@ from urllib.request import Request, urlopen
 from pydantic import TypeAdapter
 from telethon.errors import RPCError
 
-from models import Channel
-from server import create_telegram_client
+from telegram_core.models import Channel
+from telegram_core.settings import create_telegram_client
 
 
 class DigestError(Exception):

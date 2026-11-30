@@ -27,28 +27,3 @@ class Post(BaseModel):
     url: str | None
     has_image: bool = False
     image: SkipJsonSchema[PostImage | None] = Field(default=None, exclude=True, repr=False)
-
-
-class PostsPage(BaseModel):
-    posts: list[Post]
-    next_cursor: str | None
-
-
-class PostCounts(BaseModel):
-    unread_count: int
-    posts_in_window: int | None
-    unread_in_window: int | None
-
-
-class ChannelStats(PostCounts):
-    channel_id: int
-
-
-class Stats(BaseModel):
-    channels: list[ChannelStats]
-    totals: PostCounts
-
-
-class MarkReadResult(BaseModel):
-    channel_id: int
-    max_id: int

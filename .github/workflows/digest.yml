@@ -2,6 +2,9 @@ name: Telegram Digest
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '00 23 * * *'
+      timezone: 'Europe/Moscow'
 
 permissions:
   contents: read
@@ -29,7 +32,7 @@ jobs:
           TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
           TELEGRAM_SESSION_STRING: ${{ secrets.TELEGRAM_SESSION_STRING }}
           TELEGRAM_CHANNELS_TOML: ${{ secrets.TELEGRAM_CHANNELS_TOML }}
-        run: python digest.py collect "$RUNNER_TEMP/posts.json"
+        run: python -m digest collect "$RUNNER_TEMP/posts.json"
       - name: Install Codex CLI
         run: npm install -g @openai/codex
       - name: Prepare digest
@@ -60,7 +63,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python digest.py send "$RUNNER_TEMP/digest.txt"
+        run: python -m digest send "$RUNNER_TEMP/digest.txt"
       - name: Save refreshed Codex auth
         if: ${{ !cancelled() }}
         env:

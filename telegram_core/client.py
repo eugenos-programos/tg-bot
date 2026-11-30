@@ -11,8 +11,8 @@ from telethon import TelegramClient as MTProtoClient
 from telethon import errors, functions, types, utils
 from telethon.sessions import StringSession
 
-from message_filters import MessageFilters, TimeWindow
-from models import Channel, DialogKind, Post, PostImage
+from .message_filters import MessageFilters, TimeWindow
+from .models import Channel, DialogKind, Post, PostImage
 
 
 _DialogEntity = types.Channel | types.Chat | types.User
