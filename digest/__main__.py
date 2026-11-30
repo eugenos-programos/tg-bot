@@ -51,32 +51,33 @@ async def collect_posts() -> list[dict]:
 
 def send_digest(path: Path) -> None:
     token = required_env("TELEGRAM_BOT_TOKEN").strip()
-    chat_id = int(required_env("TELEGRAM_CHAT_ID"))
+    chat_ids = required_env("TELEGRAM_CHAT_ID").split(",")
     digest = path.read_text(encoding="utf-8").strip()
     if not digest:
         raise DigestError("The digest is empty.")
     if len(digest.encode("utf-16-le")) // 2 > 4096:
         raise DigestError("The digest exceeds Telegram's message limit.")
 
-    request = Request(
-        f"https://api.telegram.org/bot{token}/sendMessage",
-        data=json.dumps({
-            "chat_id": chat_id,
-            "text": digest,
-            "link_preview_options": {"is_disabled": True},
-        }).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    try:
-        with urlopen(request, timeout=30) as response:
-            result = json.load(response)
-    except HTTPError as exc:
-        raise DigestError(f"Telegram Bot API returned HTTP {exc.code}.") from None
-    except (URLError, OSError) as exc:
-        raise DigestError(f"Telegram Bot API request failed ({type(exc).__name__}).") from None
-    if not result.get("ok"):
-        raise DigestError("Telegram Bot API did not confirm delivery.")
+    for chat_id in chat_ids:
+        request = Request(
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            data=json.dumps({
+                "chat_id": chat_id,
+                "text": digest,
+                "link_preview_options": {"is_disabled": True},
+            }).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urlopen(request, timeout=30) as response:
+                result = json.load(response)
+        except HTTPError as exc:
+            raise DigestError(f"Telegram Bot API returned HTTP {exc.code}.") from None
+        except (URLError, OSError) as exc:
+            raise DigestError(f"Telegram Bot API request failed ({type(exc).__name__}).") from None
+        if not result.get("ok"):
+            raise DigestError("Telegram Bot API did not confirm delivery.")
 
 
 def main() -> None:
