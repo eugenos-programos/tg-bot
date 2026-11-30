@@ -3,8 +3,7 @@ name: Telegram Digest
 on:
   workflow_dispatch:
   schedule:
-    - cron: '42 23 * * *'
-      timezone: 'Europe/Moscow'
+    - cron: '13 21 * * *'
 
 permissions:
   contents: read
