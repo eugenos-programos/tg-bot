@@ -29,7 +29,7 @@ def required_env(name: str) -> str:
 async def collect_posts() -> list[dict]:
     document = tomllib.loads(required_env("TELEGRAM_CHANNELS_TOML"))
     channels = TypeAdapter(list[Channel]).validate_python(document.get("channels", []))
-    if not channels or any(channel.kind != "channel" for channel in channels):
+    if not channels:
         raise DigestError("TELEGRAM_CHANNELS_TOML must contain at least one channel and only channels.")
 
     as_of = datetime.now(UTC)
